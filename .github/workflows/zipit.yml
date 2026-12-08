@@ -1,8 +1,8 @@
-name: Build Plugin Pre-Release
+name: Build Plugin Release
 
 on:
   release:
-    types: [ prereleased, released ]
+    types: [ published ]
 
 jobs:
   build:
@@ -15,9 +15,10 @@ jobs:
 
       - name: Generate plugin artifact
         run: |
-          rsync -rc "$GITHUB_WORKSPACE/" release/ --delete --delete-excluded
-          cd "${GITHUB_WORKSPACE}/release" || exit
-          zip -r "${GITHUB_WORKSPACE}/mailin-honeypot.zip" .
+          mkdir -p "$RUNNER_TEMP/release/mailin-honeypot"
+          rsync -rc --exclude-from="$GITHUB_WORKSPACE/.distignore" "$GITHUB_WORKSPACE/" "$RUNNER_TEMP/release/mailin-honeypot/" --delete --delete-excluded
+          cd "$RUNNER_TEMP/release" || exit
+          zip -r "${GITHUB_WORKSPACE}/mailin-honeypot.zip" mailin-honeypot
 
       - name: Upload release asset
         env:
